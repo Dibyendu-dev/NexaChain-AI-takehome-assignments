@@ -163,6 +163,11 @@ Creates a new investment and triggers referral commission distribution.
 { "success": false, "error": "Amount for Starter plan must be between $100 and $499" }
 ```
 
+`400 Bad Request` — Insufficient wallet balance:
+```json
+{ "success": false, "error": "Insufficient wallet balance. Required: $200, Available: $50" }
+```
+
 `401 Unauthorized` — No token:
 ```json
 { "success": false, "error": "Access denied. No token provided." }
@@ -271,7 +276,7 @@ Returns aggregated statistics for the authenticated user.
 }
 ```
 
-> `walletBalance` is calculated as `totalROI + totalLevelIncome`.
+> `walletBalance` is the user's actual available balance (ROI + referral earnings minus investments debited).
 
 ---
 

@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
 import app from '../app.js';
 import { User, Investment } from '../models/index.js';
 
-let token;
+let token, userId;
 
 beforeEach(async () => {
   await Promise.all([User.deleteMany({}), Investment.deleteMany({})]);
@@ -16,6 +16,8 @@ beforeEach(async () => {
     password: 'password123',
   });
   token = res.body.data.token;
+  userId = res.body.data.user.id;
+  await User.findByIdAndUpdate(userId, { walletBalance: 999999 });
 });
 
 describe('POST /api/investments', () => {
@@ -59,6 +61,18 @@ describe('POST /api/investments', () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/amount/i);
+  });
+
+  it('rejects investment with insufficient wallet balance', async () => {
+    await User.findByIdAndUpdate(userId, { walletBalance: 0 });
+
+    const res = await request(app)
+      .post('/api/investments')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ planName: 'Starter', amount: 100 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/insufficient/i);
   });
 
   it('rejects investment without auth', async () => {

@@ -18,6 +18,8 @@ beforeEach(async () => {
   token = res.body.data.token;
   userId = res.body.data.user.id;
 
+  await User.findByIdAndUpdate(userId, { walletBalance: 100 });
+
   await request(app)
     .post('/api/investments')
     .set('Authorization', `Bearer ${token}`)

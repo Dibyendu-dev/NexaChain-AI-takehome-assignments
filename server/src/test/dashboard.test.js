@@ -3,7 +3,7 @@ import request from 'supertest';
 import app from '../app.js';
 import { User, Investment } from '../models/index.js';
 
-let token;
+let token, userId;
 
 beforeEach(async () => {
   await Promise.all([User.deleteMany({}), Investment.deleteMany({})]);
@@ -15,6 +15,7 @@ beforeEach(async () => {
     password: 'password123',
   });
   token = res.body.data.token;
+  userId = res.body.data.user.id;
 });
 
 describe('GET /api/dashboard', () => {
@@ -33,6 +34,8 @@ describe('GET /api/dashboard', () => {
   });
 
   it('reflects investments and ROI', async () => {
+    await User.findByIdAndUpdate(userId, { walletBalance: 200 });
+
     await request(app)
       .post('/api/investments')
       .set('Authorization', `Bearer ${token}`)

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../app.js';
+import mongoose from 'mongoose';
 import { User, Investment, ReferralIncome } from '../models/index.js';
 
 async function registerAndGetToken(user) {
@@ -78,6 +79,7 @@ describe('Referral System', () => {
       password: 'password123',
       referralCode: parentUser.referralCode,
     });
+    await User.findByIdAndUpdate(child.id, { walletBalance: 100 });
 
     await request(app)
       .post('/api/investments')
@@ -112,6 +114,7 @@ describe('Referral System', () => {
       password: 'password123',
       referralCode: parent.user.referralCode,
     });
+    await User.findByIdAndUpdate(child.id, { walletBalance: 100 });
 
     await request(app)
       .post('/api/investments')

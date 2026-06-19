@@ -141,9 +141,9 @@ cd server
 npm test
 ```
 
-32 tests across 5 test files covering:
+33 tests across 5 test files covering:
 - Auth (register, login, referral linking, protected routes)
-- Investments (CRUD, validation, pagination)
+- Investments (CRUD, validation, pagination, insufficient balance)
 - Dashboard (aggregation stats)
 - Referrals (direct list, tree, commission distribution)
 - ROI engine (processing, idempotency, transactions)
@@ -190,7 +190,7 @@ npm test
 
 ## Assumptions Made During Development
 
-1. **Wallet tracks earnings only** — The wallet balance represents the sum of all ROI and referral earnings. Investments are not deducted from the wallet. A withdrawal module would be needed to handle payouts.
+1. **Wallet is debited on investment** — The wallet balance represents earnings (ROI + referral commissions) minus amounts spent on investments. Users must have sufficient wallet balance before creating an investment. A withdrawal module would be needed to handle payouts.
 
 2. **Investment plans as constants** — Plans (Starter, Growth, Premium, Elite) are defined as code constants rather than stored in the database. They can be changed by updating `constants/index.js` and restarting.
 
@@ -206,6 +206,6 @@ npm test
 
 8. **Account status is passive** — The `accountStatus` field on User is stored and returned but not actively enforced by middleware. Suspending a user would require additional logic.
 
-9. **Test database is separate** — Tests use `nexachain_test` database which is dropped and recreated between test runs. All 32 tests pass with Vitest.
+9. **Test database is separate** — Tests use `nexachain_test` database which is dropped and recreated between test runs. All 33 tests pass with Vitest.
 
 10. **No file/blob storage needed** — All application data fits within MongoDB document size limits. No external storage is required for the MVP.

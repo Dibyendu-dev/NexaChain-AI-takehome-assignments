@@ -49,13 +49,18 @@ change.
   - `roi.test.js` (4 tests): processes active investments, correct ROI amount (1% of 100 = 1), idempotency (second run skips), creates transaction record
 - Test script: `npm test` runs `vitest run`
 
-## Open Questions
+## Wallet Debit on Investment
 
-- Wallet debit on investment — currently investment is recorded without reducing wallet balance; wallet tracks earnings only
+- Implemented: Investment amount is deducted from wallet balance at creation time
+- `InvestmentService.createInvestment` now checks `User.walletBalance >= amount` (400 error if insufficient), then `$inc: { walletBalance: -amount }`
+- `DashboardService.getDashboard` now reads `walletBalance` from the `User` model (actual balance) instead of computing `totalROI + totalLevelIncome`
+- All 33 tests pass (1 new: "rejects investment with insufficient wallet balance")
+- Relevant files changed:
+  - `server/src/services/InvestmentService.js` — added balance check + debit
+  - `server/src/services/DashboardService.js` — reads from User model
+  - `server/src/test/investment.test.js` — tops up wallet, adds insufficient-balance test
+  - `server/src/test/referral.test.js` — tops up child wallet before investing
+  - `server/src/test/roi.test.js` — tops up wallet before investing
+  - `server/src/test/dashboard.test.js` — tops up wallet before investing
 
 ## Architecture Decisions
-
-- Vitest configured with `fileParallelism: false` to prevent test files from stepping on shared test database state
-- Test setup connects to `nexachain_test` database and drops all collections after each test file
-- `app.js` exports the Express app without auto-listening; `src/index.js` calls `startServer()` for production
-- Tests use `NODE_ENV=test` (set by vitest) to skip cron and server listening

@@ -1,4 +1,5 @@
-import { Investment, Transaction } from '../models/index.js';
+import mongoose from 'mongoose';
+import { Investment, Transaction, User } from '../models/index.js';
 import { INVESTMENT_PLANS, TRANSACTION_TYPES } from '../constants/index.js';
 import { distributeReferralIncome } from './ReferralService.js';
 
@@ -6,6 +7,15 @@ export async function createInvestment(userId, { planName, amount }) {
   const plan = INVESTMENT_PLANS.find(
     (p) => p.name.toLowerCase() === planName.trim().toLowerCase()
   );
+
+  const user = await User.findById(userId).select('walletBalance').lean();
+  if (!user || user.walletBalance < amount) {
+    const error = new Error(
+      `Insufficient wallet balance. Required: $${amount}, Available: $${user?.walletBalance || 0}`
+    );
+    error.statusCode = 400;
+    throw error;
+  }
 
   const endDate = new Date();
   endDate.setDate(endDate.getDate() + plan.durationDays);
@@ -16,6 +26,10 @@ export async function createInvestment(userId, { planName, amount }) {
     planName: plan.name,
     dailyROIPercentage: plan.dailyROIPercentage,
     endDate,
+  });
+
+  await User.findByIdAndUpdate(userId, {
+    $inc: { walletBalance: -amount },
   });
 
   await Transaction.create({
